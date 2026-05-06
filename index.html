@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>SQLite + .NET MAUI — Lab Tutorial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0d1117;
+  --bg2:#161b22;
+  --bg3:#21262d;
+  --bg4:#30363d;
+  --border:#30363d;
+  --border2:#484f58;
+  --text:#e6edf3;
+  --text2:#8b949e;
+  --text3:#6e7681;
+  --accent:#58a6ff;
+  --accent2:#1f6feb;
+  --green:#3fb950;
+  --green2:#0d4429;
+  --orange:#d29922;
+  --orange2:#3d2b05;
+  --purple:#bc8cff;
+  --purple2:#2d1b69;
+  --red:#f85149;
+  --pink:#f778ba;
+  --teal:#39d353;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'DM Sans',sans-serif;
+  --display:'Syne',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.7;min-height:100vh}
+
+/* ---- HEADER ---- */
+.site-header{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border);
+  padding:0 2rem;
+  position:sticky;top:0;z-index:100;
+  display:flex;align-items:center;justify-content:space-between;
+  height:56px;
+}
+.logo{font-family:var(--display);font-weight:800;font-size:18px;color:var(--text);display:flex;align-items:center;gap:10px}
+.logo-icon{width:28px;height:28px;background:var(--accent2);border-radius:6px;display:flex;align-items:center;justify-content:center}
+.logo-icon svg{width:16px;height:16px;fill:var(--accent)}
+.header-badge{font-family:var(--mono);font-size:11px;background:var(--bg3);border:1px solid var(--border);border-radius:20px;padding:3px 10px;color:var(--text2)}
+
+/* ---- HERO ---- */
+.hero{
+  padding:5rem 2rem 4rem;
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.hero::before{
+  content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:600px;height:400px;
+  background:radial-gradient(ellipse at center,rgba(31,111,235,.18) 0%,transparent 70%);
+  pointer-events:none;
+}
+.hero-kicker{
+  font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:2px;
+  text-transform:uppercase;margin-bottom:1rem;
+  display:inline-flex;align-items:center;gap:8px;
+}
+.hero-kicker::before,.hero-kicker::after{content:'';display:block;width:24px;height:1px;background:var(--accent);opacity:.5}
+.hero h1{
+  font-family:var(--display);font-weight:800;font-size:clamp(2rem,5vw,3.5rem);
+  line-height:1.1;margin-bottom:1rem;
+  background:linear-gradient(135deg,#e6edf3 30%,#58a6ff);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{font-size:16px;color:var(--text2);max-width:520px;margin:0 auto 2.5rem}
+.hero-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:3rem}
+.pill{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:20px;font-size:12px;font-weight:500;
+  border:1px solid;font-family:var(--mono);
+}
+.pill-blue{background:rgba(88,166,255,.08);border-color:rgba(88,166,255,.3);color:var(--accent)}
+.pill-green{background:rgba(63,185,80,.08);border-color:rgba(63,185,80,.3);color:var(--green)}
+.pill-orange{background:rgba(210,153,34,.08);border-color:rgba(210,153,34,.3);color:var(--orange)}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+/* ---- PROGRESS ---- */
+.progress-strip{
+  background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:1rem 2rem;
+  display:flex;align-items:center;gap:1rem;
+  position:sticky;top:56px;z-index:99;
+  overflow-x:auto;
+}
+.progress-strip::-webkit-scrollbar{height:0}
+.prog-step{
+  display:flex;align-items:center;gap:8px;cursor:pointer;
+  padding:6px 14px;border-radius:20px;
+  font-size:13px;font-weight:500;white-space:nowrap;
+  border:1px solid transparent;
+  transition:all .2s;color:var(--text2);
+}
+.prog-step:hover{color:var(--text);border-color:var(--border2)}
+.prog-step.active{background:rgba(88,166,255,.1);border-color:rgba(88,166,255,.4);color:var(--accent)}
+.prog-step.done{color:var(--green)}
+.prog-num{
+  width:20px;height:20px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-family:var(--mono);
+  background:var(--bg3);border:1px solid var(--border);
+}
+.prog-step.active .prog-num{background:var(--accent2);border-color:var(--accent);color:#fff}
+.prog-step.done .prog-num{background:var(--green2);border-color:var(--green);color:var(--green)}
+.prog-divider{width:20px;height:1px;background:var(--border);flex-shrink:0}
+
+/* ---- LAYOUT ---- */
+.main{max-width:860px;margin:0 auto;padding:3rem 2rem 6rem}
+.section{display:none}.section.active{display:block}
+
+/* ---- PHASE HEADER ---- */
+.phase-heading{margin-bottom:2rem}
+.phase-num{
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:.4rem;
+}
+.phase-heading h2{font-family:var(--display);font-size:2rem;font-weight:700;color:var(--text);margin-bottom:.5rem}
+.phase-heading p{color:var(--text2);font-size:15px}
+
+/* ---- STEP CARDS ---- */
+.step-card{
+  background:var(--bg2);
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin-bottom:12px;
+  overflow:hidden;
+  transition:border-color .2s;
+}
+.step-card:hover{border-color:var(--border2)}
+.step-card.expanded{border-color:var(--accent2)}
+.step-header{
+  display:flex;align-items:center;gap:14px;
+  padding:16px 20px;cursor:pointer;
+  user-select:none;
+}
+.step-n{
+  width:32px;height:32px;border-radius:8px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:13px;font-weight:500;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+  transition:all .2s;
+}
+.step-card.expanded .step-n{background:var(--accent2);border-color:var(--accent);color:#fff}
+.step-card.done .step-n{background:var(--green2);border-color:var(--green);color:var(--green)}
+.step-title-wrap{flex:1}
+.step-title{font-size:14px;font-weight:500;color:var(--text);margin-bottom:2px}
+.step-subtitle{font-size:12px;color:var(--text3);font-family:var(--mono)}
+.step-tags{display:flex;gap:6px}
+.tag{font-size:11px;padding:3px 8px;border-radius:6px;font-family:var(--mono);font-weight:500}
+.tag-xaml{background:rgba(188,140,255,.1);color:var(--purple);border:1px solid rgba(188,140,255,.2)}
+.tag-cs{background:rgba(63,185,80,.1);color:var(--green);border:1px solid rgba(63,185,80,.2)}
+.tag-nuget{background:rgba(210,153,34,.1);color:var(--orange);border:1px solid rgba(210,153,34,.2)}
+.tag-setup{background:rgba(88,166,255,.1);color:var(--accent);border:1px solid rgba(88,166,255,.2)}
+.tag-run{background:rgba(248,81,73,.1);color:var(--red);border:1px solid rgba(248,81,73,.2)}
+.chevron{color:var(--text3);font-size:18px;transition:transform .25s;flex-shrink:0;margin-left:4px}
+.step-card.expanded .chevron{transform:rotate(180deg)}
+
+.step-body{
+  display:none;
+  padding:0 20px 20px;
+  border-top:1px solid var(--border);
+}
+.step-body.open{display:block}
+.step-body p{color:var(--text2);font-size:14px;line-height:1.7;margin-top:14px}
+.step-body p + p{margin-top:8px}
+
+/* ---- CODE ---- */
+.code-wrap{
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:10px;
+  margin-top:14px;
+  overflow:hidden;
+}
+.code-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:8px 14px;
+  background:var(--bg3);
+  border-bottom:1px solid var(--border);
+}
+.code-lang{font-family:var(--mono);font-size:11px;color:var(--text3)}
+.copy-btn{
+  font-size:11px;font-family:var(--mono);
+  background:none;border:1px solid var(--border);
+  color:var(--text3);padding:3px 10px;border-radius:6px;
+  cursor:pointer;transition:all .15s;
+}
+.copy-btn:hover{border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{border-color:var(--green);color:var(--green)}
+pre{padding:16px;overflow-x:auto;font-family:var(--mono);font-size:13px;line-height:1.8;color:#e6edf3}
+pre::-webkit-scrollbar{height:4px}
+pre::-webkit-scrollbar-track{background:var(--bg)}
+pre::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.kw{color:#ff7b72}
+.type{color:#ffa657}
+.attr{color:#79c0ff}
+.str{color:#a5d6ff}
+.val{color:#79c0ff}
+.cmt{color:#8b949e;font-style:italic}
+.tag-c{color:#7ee787}
+.punct{color:#8b949e}
+
+/* ---- CALLOUTS ---- */
+.tip,.warn,.bug{
+  border-radius:8px;padding:12px 16px;
+  margin-top:14px;font-size:13px;line-height:1.6;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.tip{background:rgba(88,166,255,.06);border:1px solid rgba(88,166,255,.2);color:#79c0ff}
+.warn{background:rgba(210,153,34,.06);border:1px solid rgba(210,153,34,.2);color:var(--orange)}
+.bug{background:rgba(248,81,73,.06);border:1px solid rgba(248,81,73,.2);color:#ffa198}
+.callout-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+strong{font-weight:500;color:inherit}
+code{
+  font-family:var(--mono);font-size:12px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:4px;padding:1px 6px;color:var(--text);
+}
+
+/* ---- NAV BUTTONS ---- */
+.nav-btns{
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:2.5rem;padding-top:1.5rem;
+  border-top:1px solid var(--border);
+}
+.nav-btn{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 22px;border-radius:8px;font-size:14px;font-weight:500;
+  cursor:pointer;border:1px solid var(--border);
+  background:var(--bg2);color:var(--text2);
+  transition:all .2s;font-family:var(--sans);
+}
+.nav-btn:hover{border-color:var(--border2);color:var(--text)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.nav-btn.primary{background:var(--accent2);border-color:var(--accent);color:#fff}
+.nav-btn.primary:hover{background:#388bfd}
+.nav-btn.done-btn{background:rgba(63,185,80,.1);border-color:rgba(63,185,80,.3);color:var(--green)}
+.phase-counter{font-family:var(--mono);font-size:12px;color:var(--text3)}
+
+/* ---- CHECKLIST ---- */
+.check-item{display:flex;gap:10px;align-items:flex-start;margin-top:10px;font-size:14px;color:var(--text2)}
+.check-item input[type=checkbox]{
+  width:16px;height:16px;margin-top:2px;flex-shrink:0;
+  accent-color:var(--accent);cursor:pointer;
+}
+.check-item label{cursor:pointer;line-height:1.5}
+.check-item input:checked+label{text-decoration:line-through;color:var(--text3)}
+
+/* ---- COMPLETE STATE ---- */
+.complete-banner{
+  text-align:center;padding:3rem 2rem;
+  background:linear-gradient(135deg,rgba(63,185,80,.06),rgba(88,166,255,.06));
+  border:1px solid rgba(63,185,80,.2);
+  border-radius:16px;margin-top:1rem;
+}
+.complete-banner h2{font-family:var(--display);font-size:2rem;font-weight:700;color:var(--green);margin-bottom:.75rem}
+.complete-banner p{color:var(--text2);margin-bottom:1.5rem}
+.sample-run{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  max-width:480px;margin:1.5rem auto 0;text-align:left;
+}
+.app-mock{
+  background:var(--bg2);border:1px solid var(--border);border-radius:10px;
+  overflow:hidden;font-family:var(--mono);
+}
+.app-mock-bar{
+  background:var(--bg3);border-bottom:1px solid var(--border);
+  padding:8px 12px;font-size:11px;color:var(--text2);
+  display:flex;align-items:center;gap:6px;
+}
+.mock-dot{width:8px;height:8px;border-radius:50%}
+.app-mock-body{padding:10px 12px;font-size:11px;color:var(--text2)}
+.mock-input{
+  background:var(--bg3);border:1px solid var(--border2);border-radius:6px;
+  padding:5px 8px;margin-bottom:6px;width:100%;color:var(--text);font-size:11px;
+}
+.mock-btn{
+  background:var(--accent2);color:#fff;border:none;border-radius:6px;
+  padding:5px 8px;width:100%;font-size:11px;margin-bottom:4px;cursor:default;
+}
+.mock-status{color:var(--green);font-size:10px;margin-bottom:4px}
+.mock-btn2{background:var(--bg4);color:var(--text2);border:none;border-radius:6px;padding:5px 8px;width:100%;font-size:11px;margin-bottom:6px;cursor:default}
+.mock-row{display:flex;gap:8px;padding:3px 0;border-bottom:1px solid var(--border);font-size:10px}
+.mock-id{color:var(--text3);width:16px}
+.mock-name{color:var(--text)}
+
+/* ---- RESPONSIVE ---- */
+@media(max-width:600px){
+  .hero{padding:3rem 1.25rem 2.5rem}
+  .main{padding:2rem 1.25rem 4rem}
+  .sample-run{grid-template-columns:1fr}
+  .progress-strip{gap:.5rem}
+  .prog-divider{display:none}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo">
+    <div class="logo-icon">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="12" cy="6" rx="9" ry="3.5"/>
+        <path d="M3 6v5c0 1.93 4.03 3.5 9 3.5s9-1.57 9-3.5V6"/>
+        <path d="M3 11v5c0 1.93 4.03 3.5 9 3.5s9-1.57 9-3.5v-5"/>
+      </svg>
+    </div>
+    SQLite × MAUI
+  </div>
+  <span class="header-badge">ITSH2405 · Lab Exercise 07</span>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-kicker">Local Data Storage</div>
+  <h1>SQLite in .NET MAUI</h1>
+  <p class="hero-sub">A complete step-by-step guide to building a student record app using SQLite and Visual Studio 2022.</p>
+  <div class="hero-pills">
+    <span class="pill pill-blue"><span class="dot"></span>.NET 8.0</span>
+    <span class="pill pill-green"><span class="dot"></span>Visual Studio 2022</span>
+    <span class="pill pill-orange"><span class="dot"></span>sqlite-net-pcl</span>
+  </div>
+</section>
+
+<!-- PHASE NAV -->
+<nav class="progress-strip" id="phase-nav">
+  <div class="prog-step active" data-phase="0" onclick="goPhase(0)">
+    <span class="prog-num">1</span>Project Setup
+  </div>
+  <div class="prog-divider"></div>
+  <div class="prog-step" data-phase="1" onclick="goPhase(1)">
+    <span class="prog-num">2</span>XAML UI
+  </div>
+  <div class="prog-divider"></div>
+  <div class="prog-step" data-phase="2" onclick="goPhase(2)">
+    <span class="prog-num">3</span>NuGet & Helpers
+  </div>
+  <div class="prog-divider"></div>
+  <div class="prog-step" data-phase="3" onclick="goPhase(3)">
+    <span class="prog-num">4</span>Data Model
+  </div>
+  <div class="prog-divider"></div>
+  <div class="prog-step" data-phase="4" onclick="goPhase(4)">
+    <span class="prog-num">5</span>Repository
+  </div>
+  <div class="prog-divider"></div>
+  <div class="prog-step" data-phase="5" onclick="goPhase(5)">
+    <span class="prog-num">6</span>Wire Up & Run
+  </div>
+</nav>
+
+<main class="main">
+
+<!-- ============================================================
+     PHASE 0 — Project Setup
+============================================================ -->
+<div class="section active" id="phase-0">
+  <div class="phase-heading">
+    <div class="phase-num">Phase 01 / 06</div>
+    <h2>Project Setup</h2>
+    <p>Get .NET verified and create your fresh MAUI project in Visual Studio.</p>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="step-card" id="s1">
+    <div class="step-header" onclick="toggle('s1')">
+      <div class="step-n">01</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Verify .NET 8.0 is installed</div>
+        <div class="step-subtitle">Command Prompt · ~1 min</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-setup">Setup</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Open <strong>Command Prompt</strong> — press <code>Win + R</code>, type <code>cmd</code>, hit Enter. Run:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">shell</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre>dotnet --list-sdks</pre>
+      </div>
+      <p>You should see at least one line starting with <code>8.0</code>. If nothing appears, download the .NET 8 SDK from <a href="https://dotnet.microsoft.com/en-us/download" style="color:var(--accent)" target="_blank">dotnet.microsoft.com</a>.</p>
+      <div class="tip"><span class="callout-icon">💡</span><span>If you just installed .NET, close and reopen Command Prompt first — the new PATH only loads on fresh terminals.</span></div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="step-card" id="s2">
+    <div class="step-header" onclick="toggle('s2')">
+      <div class="step-n">02</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Create a new .NET MAUI App</div>
+        <div class="step-subtitle">Visual Studio · New Project dialog</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-setup">Setup</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Open <strong>Visual Studio 2022</strong>. On the start screen click <strong>Create a new project</strong>.</p>
+      <p>In the search bar type <code>MAUI</code>. Select <strong>.NET MAUI App</strong> from the list and click <strong>Next</strong>.</p>
+      <div class="warn"><span class="callout-icon">⚠️</span><span>Pick <em>.NET MAUI App</em> specifically — not MAUI Blazor App or Class Library. They look similar in the list.</span></div>
+    </div>
+  </div>
+
+  <!-- Step 3 -->
+  <div class="step-card" id="s3">
+    <div class="step-header" onclick="toggle('s3')">
+      <div class="step-n">03</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Name it MAUIApp7 and create</div>
+        <div class="step-subtitle">Configure project dialog</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-setup">Setup</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Set <strong>Project name</strong> to <code>MAUIApp7</code>. Leave the location at default. Click <strong>Next</strong>.</p>
+      <p>On the framework screen leave it on <strong>.NET 8.0</strong> and click <strong>Create</strong>.</p>
+      <div class="bug"><span class="callout-icon">🔴</span><span>The name must be exactly <code>MAUIApp7</code> — your using directives like <code>MauiApp7.Models</code> depend on the namespace matching the project name.</span></div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" disabled>← Previous</button>
+    <span class="phase-counter">Phase 1 of 6</span>
+    <button class="nav-btn primary" onclick="goPhase(1)">Next: XAML UI →</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     PHASE 1 — XAML UI
+============================================================ -->
+<div class="section" id="phase-1">
+  <div class="phase-heading">
+    <div class="phase-num">Phase 02 / 06</div>
+    <h2>Build the XAML UI</h2>
+    <p>Replace the default ScrollView with a Grid layout, controls, and a CollectionView for displaying data.</p>
+  </div>
+
+  <div class="step-card" id="s4">
+    <div class="step-header" onclick="toggle('s4')">
+      <div class="step-n">04</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Open MainPage.xaml and clear the ScrollView</div>
+        <div class="step-subtitle">MainPage.xaml</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-xaml">XAML</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>In <strong>Solution Explorer</strong> (the panel on the right), double-click <strong>MainPage.xaml</strong> to open it.</p>
+      <p>Find and delete the entire <code>&lt;ScrollView&gt;...&lt;/ScrollView&gt;</code> block — everything inside the <code>&lt;ContentPage&gt;</code> tags. Leave the opening and closing ContentPage tags.</p>
+    </div>
+  </div>
+
+  <div class="step-card" id="s5">
+    <div class="step-header" onclick="toggle('s5')">
+      <div class="step-n">05</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Add the Grid layout</div>
+        <div class="step-subtitle">MainPage.xaml · 5-row grid</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-xaml">XAML</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Inside <code>&lt;ContentPage&gt;</code> add this Grid. The five <code>RowDefinitions</code> allocate one row per control, with <code>*</code> meaning "fill remaining space" for the list at the bottom.</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">xaml</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="tag-c">&lt;Grid</span> <span class="attr">Padding</span><span class="punct">=</span><span class="str">"5"</span>
+      <span class="attr">RowSpacing</span><span class="punct">=</span><span class="str">"5"</span>
+      <span class="attr">ColumnSpacing</span><span class="punct">=</span><span class="str">"5"</span>
+      <span class="attr">RowDefinitions</span><span class="punct">=</span><span class="str">"Auto,Auto,Auto,Auto,*"</span><span class="tag-c">&gt;</span>
+
+<span class="tag-c">&lt;/Grid&gt;</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s6">
+    <div class="step-header" onclick="toggle('s6')">
+      <div class="step-n">06</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Add the four controls (rows 0–3)</div>
+        <div class="step-subtitle">Entry · Button · Label · Button</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-xaml">XAML</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Inside the Grid add these four controls. Each gets a <code>Grid.Row</code> value starting at 0:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">xaml</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="tag-c">&lt;Entry</span> <span class="attr">x:Name</span><span class="punct">=</span><span class="str">"newStudent"</span>
+       <span class="attr">Placeholder</span><span class="punct">=</span><span class="str">"Enter name"</span>
+       <span class="attr">Grid.Row</span><span class="punct">=</span><span class="str">"0"</span><span class="tag-c">/&gt;</span>
+
+<span class="tag-c">&lt;Button</span> <span class="attr">Text</span><span class="punct">=</span><span class="str">"Add Student"</span>
+        <span class="attr">Clicked</span><span class="punct">=</span><span class="str">"OnNewButtonClicked"</span>
+        <span class="attr">Grid.Row</span><span class="punct">=</span><span class="str">"1"</span><span class="tag-c">/&gt;</span>
+
+<span class="tag-c">&lt;Label</span> <span class="attr">x:Name</span><span class="punct">=</span><span class="str">"statusMessage"</span>
+       <span class="attr">Grid.Row</span><span class="punct">=</span><span class="str">"2"</span><span class="tag-c">/&gt;</span>
+
+<span class="tag-c">&lt;Button</span> <span class="attr">Text</span><span class="punct">=</span><span class="str">"Get Section List"</span>
+        <span class="attr">Clicked</span><span class="punct">=</span><span class="str">"OnGetButtonClicked"</span>
+        <span class="attr">Grid.Row</span><span class="punct">=</span><span class="str">"3"</span><span class="tag-c">/&gt;</span></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s7">
+    <div class="step-header" onclick="toggle('s7')">
+      <div class="step-n">07</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Add the CollectionView for the list (row 4)</div>
+        <div class="step-subtitle">DataTemplate with Id and Name bindings</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-xaml">XAML</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Still inside the Grid, after the last button, add the CollectionView. Each row in the list will show the student's ID on the left and their Name on the right:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">xaml</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="tag-c">&lt;CollectionView</span> <span class="attr">x:Name</span><span class="punct">=</span><span class="str">"sectionList"</span>
+               <span class="attr">Grid.Row</span><span class="punct">=</span><span class="str">"4"</span><span class="tag-c">&gt;</span>
+  <span class="tag-c">&lt;CollectionView.ItemTemplate&gt;</span>
+    <span class="tag-c">&lt;DataTemplate&gt;</span>
+      <span class="tag-c">&lt;Grid</span> <span class="attr">ColumnDefinitions</span><span class="punct">=</span><span class="str">"*,2*"</span><span class="tag-c">&gt;</span>
+        <span class="tag-c">&lt;Label</span> <span class="attr">Text</span><span class="punct">=</span><span class="str">"{Binding Id}"</span><span class="tag-c">/&gt;</span>
+        <span class="tag-c">&lt;Label</span> <span class="attr">Grid.Column</span><span class="punct">=</span><span class="str">"1"</span>
+               <span class="attr">Text</span><span class="punct">=</span><span class="str">"{Binding Name}"</span><span class="tag-c">/&gt;</span>
+      <span class="tag-c">&lt;/Grid&gt;</span>
+    <span class="tag-c">&lt;/DataTemplate&gt;</span>
+  <span class="tag-c">&lt;/CollectionView.ItemTemplate&gt;</span>
+<span class="tag-c">&lt;/CollectionView&gt;</span></pre>
+      </div>
+      <div class="tip"><span class="callout-icon">💡</span><span><code>{Binding Id}</code> and <code>{Binding Name}</code> must match the property names in your <code>Student</code> model class exactly — including capitalization.</span></div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(0)">← Project Setup</button>
+    <span class="phase-counter">Phase 2 of 6</span>
+    <button class="nav-btn primary" onclick="goPhase(2)">Next: NuGet →</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     PHASE 2 — NuGet & Helpers
+============================================================ -->
+<div class="section" id="phase-2">
+  <div class="phase-heading">
+    <div class="phase-num">Phase 03 / 06</div>
+    <h2>NuGet Packages & Helper Class</h2>
+    <p>Install the two SQLite packages and create the FileAccessHelper to locate your database file.</p>
+  </div>
+
+  <div class="step-card" id="s8">
+    <div class="step-header" onclick="toggle('s8')">
+      <div class="step-n">08</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Install sqlite-net-pcl</div>
+        <div class="step-subtitle">NuGet Package Manager</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-nuget">NuGet</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>In <strong>Solution Explorer</strong>, right-click the project name <strong>MAUIApp7</strong> → <strong>Manage NuGet Packages</strong>.</p>
+      <p>Click the <strong>Browse</strong> tab. Search for <code>sqlite-net-pcl</code>. Select it from the list and click <strong>Install</strong>, then <strong>Apply</strong> in the confirmation dialog.</p>
+      <div class="tip"><span class="callout-icon">💡</span><span>This package gives you <code>SQLiteConnection</code> and attributes like <code>[Table]</code>, <code>[PrimaryKey]</code>, and <code>[AutoIncrement]</code>.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s9">
+    <div class="step-header" onclick="toggle('s9')">
+      <div class="step-n">09</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Install SQLitePCLRaw.bundle_green</div>
+        <div class="step-subtitle">NuGet Package Manager</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-nuget">NuGet</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>In the same NuGet window, search for <code>SQLitePCLRaw.bundle_green</code>. Install it the same way — select it, click Install, then Apply.</p>
+      <div class="warn"><span class="callout-icon">⚠️</span><span>Both packages are required. Your app will crash at runtime with a missing native library error if <code>bundle_green</code> is skipped.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s10">
+    <div class="step-header" onclick="toggle('s10')">
+      <div class="step-n">10</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Create FileAccessHelper.cs</div>
+        <div class="step-subtitle">Locates the database file path</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Right-click the project → <strong>Add → Class</strong>. Name it <code>FileAccessHelper.cs</code> and click Add.</p>
+      <p>Replace the entire contents with this (change <code>internal</code> to <code>public</code>):</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">public class</span> <span class="type">FileAccessHelper</span>
+{
+    <span class="kw">public static string</span> GetLocalFilePath(<span class="kw">string</span> filename)
+    {
+        <span class="kw">return</span> System.IO.Path.Combine(
+            FileSystem.AppDataDirectory, filename);
+    }
+}</pre>
+      </div>
+      <div class="tip"><span class="callout-icon">💡</span><span><code>FileSystem.AppDataDirectory</code> is a MAUI API that returns the correct private storage path for the current platform (Windows, Android, iOS, etc).</span></div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(1)">← XAML UI</button>
+    <span class="phase-counter">Phase 3 of 6</span>
+    <button class="nav-btn primary" onclick="goPhase(3)">Next: Data Model →</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     PHASE 3 — Data Models
+============================================================ -->
+<div class="section" id="phase-3">
+  <div class="phase-heading">
+    <div class="phase-num">Phase 04 / 06</div>
+    <h2>Create the Data Model</h2>
+    <p>Define the Student class that maps to a SQLite database table.</p>
+  </div>
+
+  <div class="step-card" id="s11">
+    <div class="step-header" onclick="toggle('s11')">
+      <div class="step-n">11</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Create a Models folder</div>
+        <div class="step-subtitle">Solution Explorer · organization</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-setup">Setup</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>In <strong>Solution Explorer</strong>, right-click the project <strong>MAUIApp7</strong> → <strong>Add → New Folder</strong>. Name it <code>Models</code>.</p>
+      <p>Keeping model classes separate is a clean architecture habit — your app knows exactly where to look for data shapes.</p>
+    </div>
+  </div>
+
+  <div class="step-card" id="s12">
+    <div class="step-header" onclick="toggle('s12')">
+      <div class="step-n">12</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Create Student.cs inside the Models folder</div>
+        <div class="step-subtitle">SQLite-mapped model class</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Right-click the <strong>Models</strong> folder → <strong>Add → Class</strong>. Name it <code>Student.cs</code> and click Add.</p>
+      <p>Replace all the contents with:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">using</span> SQLite;
+
+[<span class="attr">Table</span>(<span class="str">"section"</span>)]
+<span class="kw">public class</span> <span class="type">Student</span>
+{
+    [<span class="attr">PrimaryKey, AutoIncrement</span>]
+    <span class="kw">public int</span> Id { <span class="kw">get</span>; <span class="kw">set</span>; }
+
+    [<span class="attr">MaxLength</span>(250)]
+    <span class="kw">public string</span> Name { <span class="kw">get</span>; <span class="kw">set</span>; }
+}</pre>
+      </div>
+      <div class="tip"><span class="callout-icon">💡</span><span><code>[Table("section")]</code> names the actual database table "section". <code>[PrimaryKey, AutoIncrement]</code> tells SQLite to auto-assign a unique Id. You never need to set <code>Id</code> yourself when inserting.</span></div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(2)">← NuGet & Helpers</button>
+    <span class="phase-counter">Phase 4 of 6</span>
+    <button class="nav-btn primary" onclick="goPhase(4)">Next: Repository →</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     PHASE 4 — Repository
+============================================================ -->
+<div class="section" id="phase-4">
+  <div class="phase-heading">
+    <div class="phase-num">Phase 05 / 06</div>
+    <h2>Build the Repository Class</h2>
+    <p>This is the heart of the app — the class that talks to SQLite on behalf of your UI.</p>
+  </div>
+
+  <div class="step-card" id="s13">
+    <div class="step-header" onclick="toggle('s13')">
+      <div class="step-n">13</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Create StudentRepository.cs and add usings</div>
+        <div class="step-subtitle">Project root · data access layer</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Right-click the project (not the Models folder) → <strong>Add → Class</strong>. Name it <code>StudentRepository.cs</code> and click Add.</p>
+      <p>At the very top of the file, add both using directives and change <code>internal</code> to <code>public</code>:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">using</span> SQLite;
+<span class="kw">using</span> MauiApp7.Models;
+
+<span class="kw">public class</span> <span class="type">StudentRepository</span>
+{
+
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s14">
+    <div class="step-header" onclick="toggle('s14')">
+      <div class="step-n">14</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Add fields and the constructor</div>
+        <div class="step-subtitle">Stores the db path and connection</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Inside the class, add the three fields and the constructor:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">string</span> _dbPath;
+<span class="kw">public string</span> StatusMessage { <span class="kw">get</span>; <span class="kw">set</span>; }
+<span class="kw">private</span> <span class="type">SQLiteConnection</span> conn;
+
+<span class="kw">public</span> <span class="type">StudentRepository</span>(<span class="kw">string</span> dbPath)
+{
+    _dbPath = dbPath;
+}</pre>
+      </div>
+      <p><code>StatusMessage</code> is what the UI Label reads after every add/get operation. The constructor just saves the path — it does not open the database yet.</p>
+    </div>
+  </div>
+
+  <div class="step-card" id="s15">
+    <div class="step-header" onclick="toggle('s15')">
+      <div class="step-n">15</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Add the Init() method</div>
+        <div class="step-subtitle">Opens DB once, creates table if missing</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Add this private method. The <code>null</code> check ensures we only open the connection once no matter how many times Init is called:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">private void</span> Init()
+{
+    <span class="kw">if</span> (conn != <span class="kw">null</span>)
+        <span class="kw">return</span>; <span class="cmt">// already open — do nothing</span>
+
+    conn = <span class="kw">new</span> <span class="type">SQLiteConnection</span>(_dbPath);
+    conn.CreateTable&lt;<span class="type">Student</span>&gt;();
+}</pre>
+      </div>
+      <div class="tip"><span class="callout-icon">💡</span><span><code>CreateTable&lt;Student&gt;()</code> only creates the table if it doesn't already exist — it is safe to call every time the app starts.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s16">
+    <div class="step-header" onclick="toggle('s16')">
+      <div class="step-n">16</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Add AddNewStudent()</div>
+        <div class="step-subtitle">Validates input and inserts a row</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Add the insert method. It validates input, calls <code>conn.Insert()</code>, then sets <code>StatusMessage</code> so the UI knows what happened:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">public void</span> AddNewStudent(<span class="kw">string</span> name)
+{
+    <span class="kw">int</span> result = 0;
+    <span class="kw">try</span>
+    {
+        Init();
+
+        <span class="kw">if</span> (string.IsNullOrEmpty(name))
+            <span class="kw">throw new</span> Exception(<span class="str">"Valid name required"</span>);
+
+        result = conn.Insert(<span class="kw">new</span> <span class="type">Student</span> { Name = name });
+
+        StatusMessage = string.Format(
+            <span class="str">"Record added (Name: {0})"</span>, name);
+    }
+    <span class="kw">catch</span> (<span class="type">Exception</span> ex)
+    {
+        StatusMessage = string.Format(
+            <span class="str">"Failed to add {0}. Error: {1}"</span>, name, ex.Message);
+    }
+}</pre>
+      </div>
+      <div class="bug"><span class="callout-icon">🔴</span><span>The original lab sheet has a subtle bug — it uses <code>"Record added (Name: {1})"</code> with index <code>{1}</code> but only works by accident. The corrected version above uses <code>{0}</code> for <code>name</code> directly.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s17">
+    <div class="step-header" onclick="toggle('s17')">
+      <div class="step-n">17</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Add GetSection()</div>
+        <div class="step-subtitle">Retrieves all rows as a List</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Add the retrieval method. <code>conn.Table&lt;Student&gt;()</code> is equivalent to <code>SELECT * FROM section</code>. If it fails, an empty list is returned so the app doesn't crash:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">public</span> List&lt;<span class="type">Student</span>&gt; GetSection()
+{
+    <span class="kw">try</span>
+    {
+        Init();
+        <span class="kw">return</span> conn.Table&lt;<span class="type">Student</span>&gt;().ToList();
+    }
+    <span class="kw">catch</span> (<span class="type">Exception</span> ex)
+    {
+        StatusMessage = string.Format(
+            <span class="str">"Failed to retrieve data. {0}"</span>, ex.Message);
+    }
+
+    <span class="kw">return new</span> List&lt;<span class="type">Student</span>&gt;();
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(3)">← Data Model</button>
+    <span class="phase-counter">Phase 5 of 6</span>
+    <button class="nav-btn primary" onclick="goPhase(5)">Next: Wire Up →</button>
+  </div>
+</div>
+
+<!-- ============================================================
+     PHASE 5 — Wire Up & Run
+============================================================ -->
+<div class="section" id="phase-5">
+  <div class="phase-heading">
+    <div class="phase-num">Phase 06 / 06</div>
+    <h2>Wire Everything Up & Run</h2>
+    <p>Connect the repository to the app, plug in the event handlers, and fire it up.</p>
+  </div>
+
+  <div class="step-card" id="s18">
+    <div class="step-header" onclick="toggle('s18')">
+      <div class="step-n">18</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Update App.xaml.cs</div>
+        <div class="step-subtitle">Add static StudentRepo property</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Open <strong>App.xaml.cs</strong>. Add the static property before the constructor, then update the constructor to accept the repo and store it:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">public static</span> <span class="type">StudentRepository</span> StudentRepo { <span class="kw">get</span>; <span class="kw">private set</span>; }
+
+<span class="kw">public</span> App(<span class="type">StudentRepository</span> repo)
+{
+    InitializeComponent();
+    MainPage = <span class="kw">new</span> AppShell();
+    StudentRepo = repo; <span class="cmt">// ← add this as the last line</span>
+}</pre>
+      </div>
+      <div class="tip"><span class="callout-icon">💡</span><span><code>static</code> means any class anywhere in the app can call <code>App.StudentRepo</code> without needing to pass the object around manually.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s19">
+    <div class="step-header" onclick="toggle('s19')">
+      <div class="step-n">19</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Update MainPage.xaml.cs — event handlers</div>
+        <div class="step-subtitle">OnNewButtonClicked · OnGetButtonClicked</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Open <strong>MainPage.xaml.cs</strong>. Delete the existing <code>OnCounterClicked</code> method completely. Add the using directive and replace it with these two methods:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">using</span> MauiApp7.Models;
+
+<span class="kw">private void</span> OnNewButtonClicked(<span class="kw">object</span> sender, <span class="type">EventArgs</span> e)
+{
+    statusMessage.Text = <span class="str">""</span>;
+    App.StudentRepo.AddNewStudent(newStudent.Text);
+    statusMessage.Text = App.StudentRepo.StatusMessage;
+}
+
+<span class="kw">private void</span> OnGetButtonClicked(<span class="kw">object</span> sender, <span class="type">EventArgs</span> e)
+{
+    statusMessage.Text = <span class="str">""</span>;
+    List&lt;<span class="type">Student</span>&gt; section = App.StudentRepo.GetSection();
+    sectionList.ItemsSource = section;
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s20">
+    <div class="step-header" onclick="toggle('s20')">
+      <div class="step-n">20</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Update MauiProgram.cs — register the repository</div>
+        <div class="step-subtitle">Dependency injection setup</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Open <strong>MauiProgram.cs</strong>. Find the line <code>return builder.Build();</code> and add these two lines just above it:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C#</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">string</span> dbPath = <span class="type">FileAccessHelper</span>.GetLocalFilePath(<span class="str">"class.db3"</span>);
+builder.Services.AddSingleton&lt;<span class="type">StudentRepository</span>&gt;(s =&gt;
+    ActivatorUtilities.CreateInstance&lt;<span class="type">StudentRepository</span>&gt;(s, dbPath));</pre>
+      </div>
+      <div class="tip"><span class="callout-icon">💡</span><span><code>AddSingleton</code> means one shared instance of StudentRepository exists for the entire app lifetime. The database path is injected automatically when the App class is created.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s21">
+    <div class="step-header" onclick="toggle('s21')">
+      <div class="step-n">21</div>
+      <div class="step-title-wrap">
+        <div class="step-title">Build and run the app</div>
+        <div class="step-subtitle">Press F5 · Windows Machine target</div>
+      </div>
+      <div class="step-tags"><span class="tag tag-run">Run</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Press <strong>F5</strong> or click the green play ▶ button. In the dropdown next to the play button, select <strong>Windows Machine</strong> as the target if not already set.</p>
+      <p>The app window should open with your layout. Try it out:</p>
+      <div class="check-item"><input type="checkbox" id="c1"/><label for="c1">Type a name in the Entry field and click <strong>Add Student</strong> — the status label should confirm the record was added.</label></div>
+      <div class="check-item"><input type="checkbox" id="c2"/><label for="c2">Click <strong>Get Section List</strong> — names appear below with their auto-assigned IDs.</label></div>
+      <div class="check-item"><input type="checkbox" id="c3"/><label for="c3">Close and reopen the app, click Get Section List again — the data should still be there (it persists!).</label></div>
+      <div class="check-item"><input type="checkbox" id="c4"/><label for="c4">Try clicking Add Student with an empty field — should show a validation error in the status label.</label></div>
+    </div>
+  </div>
+
+  <!-- COMPLETE BANNER -->
+  <div class="complete-banner">
+    <h2>🎉 You're done!</h2>
+    <p>Your .NET MAUI app now reads and writes to a local SQLite database. Here's what the final app should look like:</p>
+    <div class="sample-run">
+      <div class="app-mock">
+        <div class="app-mock-bar">
+          <span class="mock-dot" style="background:#f85149"></span>
+          <span class="mock-dot" style="background:#d29922"></span>
+          <span class="mock-dot" style="background:#3fb950"></span>
+          <span style="margin-left:4px">Home</span>
+        </div>
+        <div class="app-mock-body">
+          <div class="mock-input">John Santos</div>
+          <button class="mock-btn">Add Student</button>
+          <div class="mock-status">Record added (Name: John Santos)</div>
+          <button class="mock-btn2">Get Section List</button>
+        </div>
+      </div>
+      <div class="app-mock">
+        <div class="app-mock-bar">
+          <span class="mock-dot" style="background:#f85149"></span>
+          <span class="mock-dot" style="background:#d29922"></span>
+          <span class="mock-dot" style="background:#3fb950"></span>
+          <span style="margin-left:4px">Home</span>
+        </div>
+        <div class="app-mock-body">
+          <div class="mock-input">John Santos</div>
+          <button class="mock-btn">Add Student</button>
+          <div style="height:18px"></div>
+          <button class="mock-btn2">Get Section List</button>
+          <div style="margin-top:6px;border-top:1px solid var(--border);padding-top:6px">
+            <div class="mock-row"><span class="mock-id">1</span><span class="mock-name">Mark Reyes</span></div>
+            <div class="mock-row"><span class="mock-id">2</span><span class="mock-name">John Santos</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(4)">← Repository</button>
+    <span class="phase-counter">Phase 6 of 6</span>
+    <button class="nav-btn done-btn" onclick="goPhase(0)">↩ Start Over</button>
+  </div>
+</div>
+
+</main>
+
+<script>
+let currentPhase = 0;
+const totalPhases = 6;
+
+function goPhase(idx){
+  document.querySelectorAll('.section').forEach((s,i)=>s.classList.toggle('active',i===idx));
+  document.querySelectorAll('.prog-step').forEach((b,i)=>{
+    b.classList.toggle('active',i===idx);
+    b.classList.toggle('done',i<idx);
+  });
+  currentPhase = idx;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function toggle(id){
+  const card = document.getElementById(id);
+  const body = card.querySelector('.step-body');
+  const isOpen = body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  card.classList.toggle('expanded',!isOpen);
+}
+
+function copyCode(btn){
+  const pre = btn.closest('.code-wrap').querySelector('pre');
+  const text = pre.innerText;
+  navigator.clipboard.writeText(text).then(()=>{
+    btn.textContent='copied!';
+    btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='copy';btn.classList.remove('copied')},2000);
+  });
+}
+</script>
+</body>
+</html>
