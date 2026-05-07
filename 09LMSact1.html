@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ASP.NET MVC — Passing Data with ViewBag</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=Mulish:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --ink:#1a1208;--ink2:#3d3427;--ink3:#6b5f52;--ink4:#9c9189;
+  --bg:#faf7f2;--bg2:#f3ede3;--bg3:#ebe3d6;
+  --accent:#c4622d;--accent2:#e8824f;--accent-light:#fdf0e8;--accent-border:#f0c4a8;
+  --green:#2d6a4f;--green-bg:#edf7f1;--green-border:#a8d5bb;
+  --blue:#1a4d8c;--blue-bg:#eaf0fb;--blue-border:#a8c0e8;
+  --red:#8c1a1a;--red-bg:#fbeaea;--red-border:#e8a8a8;
+  --border:#ddd3c4;--border2:#ccc0ae;
+  --mono:'IBM Plex Mono',monospace;--sans:'Mulish',sans-serif;--display:'Playfair Display',serif;
+  --radius:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7}
+.site-header{background:var(--ink);color:#fff;padding:0 2rem;height:54px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;}
+.logo{font-family:var(--display);font-size:17px;display:flex;align-items:center;gap:10px}
+.logo-chip{background:var(--accent);color:#fff;font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;letter-spacing:.5px}
+.header-right{font-family:var(--mono);font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.5px}
+.hero{background:var(--ink);color:#fff;padding:5rem 2rem 4.5rem;text-align:center;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;bottom:0;left:0;right:0;height:60px;background:var(--bg);clip-path:ellipse(55% 100% at 50% 100%);}
+.hero-eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent2);margin-bottom:1.2rem;}
+.hero h1{font-family:var(--display);font-size:clamp(2rem,5vw,3.2rem);font-weight:800;line-height:1.1;margin-bottom:1rem;color:#fff;}
+.hero h1 span{color:var(--accent2)}
+.hero-sub{font-size:15px;color:rgba(255,255,255,.5);max-width:540px;margin:0 auto 2.5rem;font-weight:300}
+.hero-tags{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.htag{font-family:var(--mono);font-size:11px;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.55);padding:4px 12px;border-radius:20px;}
+.concept{max-width:820px;margin:3rem auto 0;padding:0 2rem;}
+.concept-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:3rem;}
+.concept-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center;}
+.concept-card .icon{font-size:26px;margin-bottom:10px}
+.concept-card h3{font-family:var(--mono);font-size:11px;color:var(--accent);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.concept-card p{font-size:12px;color:var(--ink3);line-height:1.5}
+.phase-nav{background:var(--bg2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:.75rem 2rem;display:flex;gap:6px;flex-wrap:wrap;align-items:center;position:sticky;top:54px;z-index:99;overflow-x:auto;}
+.phase-nav::-webkit-scrollbar{height:0}
+.pnav-label{font-family:var(--mono);font-size:10px;color:var(--ink4);letter-spacing:1px;text-transform:uppercase;margin-right:4px;white-space:nowrap}
+.pnav-btn{padding:5px 13px;font-size:12px;font-weight:600;border:1px solid var(--border2);border-radius:20px;background:transparent;color:var(--ink3);cursor:pointer;transition:all .15s;white-space:nowrap;font-family:var(--sans);}
+.pnav-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--accent-light)}
+.pnav-btn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.pnav-btn.done{border-color:var(--green-border);color:var(--green);background:var(--green-bg)}
+.main{max-width:820px;margin:0 auto;padding:2.5rem 2rem 6rem}
+.section{display:none}.section.active{display:block}
+.phase-head{margin-bottom:2rem;padding-bottom:1.5rem;border-bottom:2px solid var(--bg3)}
+.phase-tag{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;margin-bottom:.4rem}
+.phase-head h2{font-family:var(--display);font-size:2rem;font-weight:700;color:var(--ink);margin-bottom:.4rem}
+.phase-head p{color:var(--ink3);font-size:14px}
+.step-card{border:1px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;background:#fff;transition:border-color .2s,box-shadow .2s;}
+.step-card:hover{border-color:var(--border2);box-shadow:0 2px 12px rgba(26,18,8,.06)}
+.step-card.expanded{border-color:var(--accent);box-shadow:0 2px 16px rgba(196,98,45,.1)}
+.step-header{display:flex;align-items:center;gap:12px;padding:15px 18px;cursor:pointer;user-select:none;}
+.snum{width:30px;height:30px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:500;background:var(--bg2);border:1px solid var(--border);color:var(--ink3);transition:all .2s;}
+.step-card.expanded .snum{background:var(--accent);border-color:var(--accent);color:#fff}
+.stitle-wrap{flex:1}
+.stitle{font-size:14px;font-weight:600;color:var(--ink);margin-bottom:1px}
+.ssub{font-size:11px;color:var(--ink4);font-family:var(--mono)}
+.stags{display:flex;gap:5px}
+.stag{font-size:10px;padding:2px 8px;border-radius:5px;font-family:var(--mono);font-weight:500;border:1px solid}
+.stag-cs{background:var(--green-bg);color:var(--green);border-color:var(--green-border)}
+.stag-razor{background:var(--blue-bg);color:var(--blue);border-color:var(--blue-border)}
+.stag-vs{background:var(--accent-light);color:var(--accent);border-color:var(--accent-border)}
+.stag-run{background:var(--red-bg);color:var(--red);border-color:var(--red-border)}
+.chevron{font-size:16px;color:var(--ink4);transition:transform .22s;flex-shrink:0}
+.step-card.expanded .chevron{transform:rotate(180deg);color:var(--accent)}
+.step-body{display:none;padding:0 18px 18px;border-top:1px solid var(--bg3)}
+.step-body.open{display:block}
+.step-body p{font-size:13.5px;color:var(--ink2);line-height:1.7;margin-top:12px}
+.path{display:inline-flex;align-items:center;gap:4px;background:var(--bg2);border:1px solid var(--border);border-radius:6px;padding:5px 10px;font-family:var(--mono);font-size:12px;color:var(--ink2);margin-top:10px;flex-wrap:wrap;}
+.path-sep{color:var(--ink4);margin:0 1px}
+.code-wrap{background:var(--ink);border-radius:var(--radius);margin-top:12px;overflow:hidden;}
+.code-bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.08);}
+.code-lang{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,.35);letter-spacing:.5px;text-transform:uppercase}
+.copy-btn{font-size:10px;font-family:var(--mono);background:none;border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.35);padding:3px 10px;border-radius:5px;cursor:pointer;transition:all .15s;}
+.copy-btn:hover{border-color:var(--accent2);color:var(--accent2)}
+.copy-btn.copied{border-color:#3fb950;color:#3fb950}
+pre{padding:16px;overflow-x:auto;font-family:var(--mono);font-size:12.5px;line-height:1.85;color:#cdd9e5}
+pre::-webkit-scrollbar{height:3px}
+pre::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:2px}
+.kw{color:#f47067}.type{color:#dcbdfb}.attr{color:#6cb6ff}.str{color:#96d0ff}.val{color:#f69d50}.cmt{color:#636e7b;font-style:italic}.tagc{color:#8ddb8c}.punct{color:#636e7b}
+.tip,.warn,.info,.note{border-radius:8px;padding:11px 14px;margin-top:12px;font-size:13px;line-height:1.6;display:flex;gap:10px;}
+.tip{background:var(--green-bg);border:1px solid var(--green-border);color:var(--green)}
+.warn{background:var(--red-bg);border:1px solid var(--red-border);color:var(--red)}
+.info{background:var(--blue-bg);border:1px solid var(--blue-border);color:var(--blue)}
+.note{background:var(--accent-light);border:1px solid var(--accent-border);color:var(--accent)}
+.ci{flex-shrink:0;font-size:15px;margin-top:1px}
+.screen-mock{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:12px 16px;margin-top:12px;font-size:12px;color:var(--ink3);font-family:var(--mono);}
+.screen-mock .sm-title{font-size:10px;text-transform:uppercase;letter-spacing:.5px;color:var(--ink4);margin-bottom:8px}
+.sm-row{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:1px solid var(--border)}
+.sm-row:last-child{border:none}
+.sm-label{width:110px;color:var(--ink3);font-size:11px;flex-shrink:0}
+.sm-value{color:var(--ink);font-size:12px;background:#fff;border:1px solid var(--border);padding:3px 8px;border-radius:4px;flex:1}
+.sm-select{color:var(--accent);font-weight:600}
+.url-demo{background:var(--ink);border-radius:var(--radius);padding:14px 18px;margin-top:12px;font-family:var(--mono);font-size:13px;display:flex;align-items:center;flex-wrap:wrap;}
+.url-scheme{color:rgba(255,255,255,.3)}.url-host{color:#96d0ff}.url-path{color:#8ddb8c}.url-sep{color:rgba(255,255,255,.2)}.url-key{color:#f47067}.url-val{color:#f69d50}
+.check-item{display:flex;gap:10px;align-items:flex-start;margin-top:9px;font-size:13.5px;color:var(--ink2)}
+.check-item input[type=checkbox]{width:16px;height:16px;margin-top:2px;flex-shrink:0;accent-color:var(--accent);cursor:pointer}
+.check-item label{cursor:pointer;line-height:1.5}
+.check-item input:checked+label{text-decoration:line-through;color:var(--ink4)}
+code{font-family:var(--mono);font-size:12px;background:var(--bg2);border:1px solid var(--border);border-radius:4px;padding:1px 6px;color:var(--ink);}
+.nav-btns{display:flex;justify-content:space-between;align-items:center;margin-top:2.5rem;padding-top:1.5rem;border-top:2px solid var(--bg3);}
+.nav-btn{padding:9px 20px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:1px solid var(--border2);background:#fff;color:var(--ink3);transition:all .2s;font-family:var(--sans);}
+.nav-btn:hover{border-color:var(--ink3);color:var(--ink)}
+.nav-btn:disabled{opacity:.3;cursor:not-allowed}
+.nav-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.nav-btn.primary:hover{background:#b5562a}
+.phase-ctr{font-family:var(--mono);font-size:11px;color:var(--ink4)}
+.done-banner{text-align:center;padding:3rem 2rem;background:linear-gradient(135deg,var(--green-bg),var(--blue-bg));border:1px solid var(--green-border);border-radius:14px;margin-top:1rem;}
+.done-banner h2{font-family:var(--display);font-size:2rem;color:var(--green);margin-bottom:.6rem}
+.done-banner p{color:var(--ink3);margin-bottom:1rem;font-size:14px}
+.browser-mock{background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden;max-width:420px;margin:1.5rem auto 0;box-shadow:0 4px 20px rgba(26,18,8,.1);text-align:left;}
+.browser-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:8px 12px;display:flex;align-items:center;gap:8px;}
+.b-dots{display:flex;gap:5px}
+.b-dot{width:10px;height:10px;border-radius:50%}
+.b-urlbar{flex:1;background:#fff;border:1px solid var(--border);border-radius:5px;padding:4px 10px;font-family:var(--mono);font-size:10px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.browser-body{padding:20px 24px}
+.browser-body h2{font-family:var(--display);font-size:1.4rem;color:var(--ink);margin-bottom:12px}
+.browser-body p{font-size:13px;color:var(--ink2);padding:4px 0;border-bottom:1px solid var(--bg2)}
+.browser-body p:last-child{border:none}
+.flow-row{display:flex;align-items:center;gap:6px;margin-top:12px;flex-wrap:wrap}
+.flow-box{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:8px 12px;text-align:center;font-size:12px;min-width:110px}
+.flow-box-label{font-family:var(--mono);color:var(--accent);margin-bottom:3px;font-size:11px}
+.flow-box-val{color:var(--ink2)}
+.flow-arr{color:var(--accent);font-size:18px}
+.detail-row{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;display:flex;gap:12px;font-size:13px;margin-top:8px}
+@media(max-width:600px){.concept-grid{grid-template-columns:1fr}.hero{padding:3rem 1.25rem 3.5rem}.main{padding:2rem 1.25rem 4rem}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="logo"><span class="logo-chip">ASP.NET</span>Passing Data · Controllers to Views</div>
+  <span class="header-right">ITSH · 09 Activity 1</span>
+</header>
+
+<section class="hero">
+  <div class="hero-eyebrow">ASP.NET MVC 5 · From Scratch</div>
+  <h1>Passing Data from<br/><span>Controllers to Views</span></h1>
+  <p class="hero-sub">Build a brand new MVC project from zero, create any missing folders manually if they are not there, add a controller with ViewBag data, and display it dynamically in a Razor view.</p>
+  <div class="hero-tags">
+    <span class="htag">Visual Studio 2022</span>
+    <span class="htag">ASP.NET MVC 5</span>
+    <span class="htag">C# + Razor</span>
+    <span class="htag">ViewBag</span>
+  </div>
+</section>
+
+<div class="concept">
+  <div class="concept-grid">
+    <div class="concept-card"><div class="icon">🌐</div><h3>URL Query</h3><p>User sends <code>?name=X&numtimes=4</code> in the browser URL to pass values to the app.</p></div>
+    <div class="concept-card"><div class="icon">⚙️</div><h3>Controller</h3><p>Receives the values, packages them into <code>ViewBag</code>, and returns the view.</p></div>
+    <div class="concept-card"><div class="icon">🖼️</div><h3>View (Razor)</h3><p>Reads from <code>ViewBag</code> and uses a loop to render "Hello" as many times as requested.</p></div>
+  </div>
+</div>
+
+<nav class="phase-nav">
+  <span class="pnav-label">Steps</span>
+  <button class="pnav-btn active" onclick="goPhase(0)">1. New Project</button>
+  <button class="pnav-btn" onclick="goPhase(1)">2. Add Controller</button>
+  <button class="pnav-btn" onclick="goPhase(2)">3. ViewBag Code</button>
+  <button class="pnav-btn" onclick="goPhase(3)">4. Build</button>
+  <button class="pnav-btn" onclick="goPhase(4)">5. Create View</button>
+  <button class="pnav-btn" onclick="goPhase(5)">6. Razor Code</button>
+  <button class="pnav-btn" onclick="goPhase(6)">7. Run &amp; Test</button>
+</nav>
+
+<main class="main">
+
+<!-- PHASE 0 -->
+<div class="section active" id="phase-0">
+  <div class="phase-head">
+    <div class="phase-tag">Phase 01 / 07</div>
+    <h2>Create the MVC Project</h2>
+    <p>Start fresh — create a brand new ASP.NET Web Application with the MVC template in Visual Studio 2022.</p>
+  </div>
+
+  <div class="step-card" id="s1">
+    <div class="step-header" onclick="toggle('s1')">
+      <div class="snum">01</div>
+      <div class="stitle-wrap"><div class="stitle">Open Visual Studio and start a new project</div><div class="ssub">Start screen or File → New → Project</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Open <strong>Visual Studio 2022</strong>. On the start screen click <strong>Create a new project</strong>, or use the top menu: <strong>File → New → Project</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step-card" id="s2">
+    <div class="step-header" onclick="toggle('s2')">
+      <div class="snum">02</div>
+      <div class="stitle-wrap"><div class="stitle">Search for and select "ASP.NET Web Application (.NET Framework)"</div><div class="ssub">New project dialog · search bar</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>In the search bar type <strong>ASP.NET</strong>. Look for and select:</p>
+      <div class="screen-mock">
+        <div class="sm-title">Search Results — pick this one</div>
+        <div class="sm-row"><span class="sm-label">Template</span><span class="sm-value sm-select">ASP.NET Web Application (.NET Framework)</span></div>
+        <div class="sm-row"><span class="sm-label">Language</span><span class="sm-value">C#</span></div>
+      </div>
+      <p>Click <strong>Next</strong>.</p>
+      <div class="warn"><span class="ci">⚠️</span><span>Do <strong>NOT</strong> pick "ASP.NET Core Web App" — that is a completely different framework. You need the <strong>.NET Framework</strong> version for MVC 5.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s3">
+    <div class="step-header" onclick="toggle('s3')">
+      <div class="snum">03</div>
+      <div class="stitle-wrap"><div class="stitle">Name your project and click Create</div><div class="ssub">Configure your new project dialog</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Fill in the project configuration:</p>
+      <div class="screen-mock">
+        <div class="sm-title">Configure your new project</div>
+        <div class="sm-row"><span class="sm-label">Project name</span><span class="sm-value sm-select">MyMVCMovieApp</span></div>
+        <div class="sm-row"><span class="sm-label">Location</span><span class="sm-value">Leave as default</span></div>
+        <div class="sm-row"><span class="sm-label">Framework</span><span class="sm-value sm-select">.NET Framework 4.7.2 (or highest available)</span></div>
+      </div>
+      <p>Click <strong>Create</strong>.</p>
+      <div class="warn"><span class="ci">⚠️</span><span>The project name becomes your namespace. Avoid spaces, dashes, or leading numbers — or you'll get the same build errors as before!</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s4">
+    <div class="step-header" onclick="toggle('s4')">
+      <div class="snum">04</div>
+      <div class="stitle-wrap"><div class="stitle">Select the MVC template and click Create</div><div class="ssub">New ASP.NET Web Application dialog</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>A second dialog appears with template tiles. Click the <strong>MVC</strong> tile so it gets a checkmark, then click <strong>Create</strong>.</p>
+      <div class="screen-mock">
+        <div class="sm-title">Select a template</div>
+        <div class="sm-row"><span class="sm-label">Template</span><span class="sm-value sm-select">✓ MVC</span></div>
+        <div class="sm-row"><span class="sm-label">Authentication</span><span class="sm-value">No Authentication (leave default)</span></div>
+      </div>
+      <p>Visual Studio will generate the full project. This takes 30–60 seconds. If the <code>Controllers</code>, <code>Models</code>, or <code>Views</code> folders do not appear, create them manually in Solution Explorer by right-clicking the project and adding new folders with those exact names.</p>
+      <div class="tip"><span class="ci">💡</span><span>The MVC template usually gives you a working <code>HomeController</code> and default views to start. If your project opens without the folders visible, add them yourself before continuing.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s5">
+    <div class="step-header" onclick="toggle('s5')">
+      <div class="snum">05</div>
+      <div class="stitle-wrap"><div class="stitle">Confirm the project structure or add the missing folders</div><div class="ssub">Solution Explorer check</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Expand the project in Solution Explorer. You may already see the default MVC folders. If any of these are missing, create them now:</p>
+      <div class="screen-mock">
+        <div class="sm-title">Expected folders in Solution Explorer</div>
+        <div class="sm-row"><span class="sm-label">📁 App_Start</span><span class="sm-value" style="font-size:11px">RouteConfig.cs, FilterConfig.cs</span></div>
+        <div class="sm-row" style="background:rgba(196,98,45,.04)"><span class="sm-label sm-select">📁 Controllers</span><span class="sm-value sm-select" style="font-size:11px">Create it if missing</span></div>
+        <div class="sm-row"><span class="sm-label">📁 Models</span><span class="sm-value" style="font-size:11px">Create it if missing</span></div>
+        <div class="sm-row" style="background:rgba(196,98,45,.04)"><span class="sm-label sm-select">📁 Views</span><span class="sm-value sm-select" style="font-size:11px">Create it if missing</span></div>
+      </div>
+      <div class="tip"><span class="ci">💡</span><span>If a folder is missing, right-click the project name → <strong>Add → New Folder</strong> and name it exactly <code>Controllers</code>, <code>Models</code>, or <code>Views</code>.</span></div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" disabled>← Previous</button>
+    <span class="phase-ctr">Phase 1 of 7</span>
+    <button class="nav-btn primary" onclick="goPhase(1)">Next: Add Controller →</button>
+  </div>
+</div>
+
+<!-- PHASE 1 -->
+<div class="section" id="phase-1">
+  <div class="phase-head">
+    <div class="phase-tag">Phase 02 / 07</div>
+    <h2>Add the MyMVC Controller</h2>
+    <p>Create a new empty MVC 5 controller named MyMVC inside the Controllers folder. If the folder is not there yet, create it first.</p>
+  </div>
+
+  <div class="step-card" id="s6">
+    <div class="step-header" onclick="toggle('s6')">
+      <div class="snum">06</div>
+      <div class="stitle-wrap"><div class="stitle">Make sure Controllers exists, then right-click it → Add → Controller</div><div class="ssub">Solution Explorer → Controllers folder</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>If the <strong>Controllers</strong> folder is not visible, create it first by right-clicking the project name → <strong>Add → New Folder</strong> → name it <strong>Controllers</strong>. Then right-click the <strong>Controllers</strong> folder → hover <strong>Add</strong> → click <strong>Controller</strong>.</p>
+      <div class="path"><span>Controllers</span><span class="path-sep"> › </span><span style="color:var(--accent)">right-click → Add → Controller</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s7">
+    <div class="step-header" onclick="toggle('s7')">
+      <div class="snum">07</div>
+      <div class="stitle-wrap"><div class="stitle">Select "MVC 5 Controller - Empty"</div><div class="ssub">Add Scaffold dialog</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>The Add Scaffold dialog appears. Select <strong>MVC 5 Controller - Empty</strong> and click <strong>Add</strong>.</p>
+      <div class="screen-mock">
+        <div class="sm-title">Add Scaffold</div>
+        <div class="sm-row"><span class="sm-value sm-select">✓ MVC 5 Controller - Empty</span></div>
+      </div>
+      <div class="tip"><span class="ci">💡</span><span>"Empty" just means no auto-generated CRUD scaffolding. We write the action methods ourselves — which is exactly what this activity requires.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s8">
+    <div class="step-header" onclick="toggle('s8')">
+      <div class="snum">08</div>
+      <div class="stitle-wrap"><div class="stitle">Name it "MyMVCController" and click Add</div><div class="ssub">Add Controller name dialog</div></div>
+      <div class="stags"><span class="stag stag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>In the name field type <strong>MyMVCController</strong> and click <strong>Add</strong>.</p>
+      <div class="screen-mock">
+        <div class="sm-title">Add Controller</div>
+        <div class="sm-row"><span class="sm-label">Controller name</span><span class="sm-value sm-select">MyMVCController</span></div>
+      </div>
+      <div class="warn"><span class="ci">⚠️</span><span>The name must end with the word <strong>Controller</strong> — this is an MVC naming convention required for routing to work. Visual Studio may already append it for you.</span></div>
+      <p>Visual Studio creates <code>Controllers/MyMVCController.cs</code> and opens it. It will contain one empty <code>Index</code> action to start.</p>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(0)">← New Project</button>
+    <span class="phase-ctr">Phase 2 of 7</span>
+    <button class="nav-btn primary" onclick="goPhase(2)">Next: ViewBag Code →</button>
+  </div>
+</div>
+
+<!-- PHASE 2 -->
+<div class="section" id="phase-2">
+  <div class="phase-head">
+    <div class="phase-tag">Phase 03 / 07</div>
+    <h2>Write the ViewBag Code</h2>
+    <p>Add the Welcome action method to your controller — it receives URL data and packages it into ViewBag for the view.</p>
+  </div>
+
+  <div class="step-card" id="s9">
+    <div class="step-header" onclick="toggle('s9')">
+      <div class="snum">09</div>
+      <div class="stitle-wrap"><div class="stitle">Add the Welcome action method</div><div class="ssub">MyMVCController.cs · inside the class body</div></div>
+      <div class="stags"><span class="stag stag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Your controller has an <code>Index()</code> method already. Below it, add the <code>Welcome</code> method. Here is the complete file to match:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">C# — Full MyMVCController.cs</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="kw">using</span> System;
+<span class="kw">using</span> System.Web.Mvc;
+
+<span class="kw">namespace</span> MyMVCMovieApp.Controllers
+{
+    <span class="kw">public class</span> <span class="type">MyMVCController</span> : <span class="type">Controller</span>
+    {
+        <span class="cmt">// GET: MyMVC</span>
+        <span class="kw">public</span> <span class="type">ActionResult</span> <span class="attr">Index</span>()
+        {
+            <span class="kw">return</span> View();
+        }
+
+        <span class="kw">public</span> <span class="type">ActionResult</span> <span class="attr">Welcome</span>(<span class="kw">string</span> name, <span class="kw">int</span> numTimes = 1)
+        {
+            ViewBag.Message = name;
+            ViewBag.NumTimes = numTimes;
+
+            <span class="kw">return</span> View();
+        }
+    }
+}</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s10">
+    <div class="step-header" onclick="toggle('s10')">
+      <div class="snum">10</div>
+      <div class="stitle-wrap"><div class="stitle">Understand what each line does</div><div class="ssub">How URL data flows into ViewBag</div></div>
+      <div class="stags"><span class="stag stag-cs">C#</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <div class="detail-row"><code style="flex-shrink:0">string name</code><span style="color:var(--ink3)">MVC's model binder reads <code>?name=Cenika</code> from the URL and maps it to this parameter automatically</span></div>
+      <div class="detail-row"><code style="flex-shrink:0">int numTimes = 1</code><span style="color:var(--ink3)">Reads <code>?numtimes=4</code> — defaults to <code>1</code> if absent from the URL</span></div>
+      <div class="detail-row"><code style="flex-shrink:0">ViewBag.Message</code><span style="color:var(--ink3)">Stores the name in ViewBag — the view will read it with the same property name</span></div>
+      <div class="detail-row"><code style="flex-shrink:0">return View()</code><span style="color:var(--ink3)">Tells MVC to find and render the Razor file that matches the method name: <code>Welcome.cshtml</code></span></div>
+      <div class="info"><span class="ci">ℹ️</span><span><strong>ViewBag</strong> is dynamic — you invent property names on the fly like <code>.Message</code> or <code>.NumTimes</code> without declaring them anywhere first. Just use the same name in both the controller and the view.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s11">
+    <div class="step-header" onclick="toggle('s11')">
+      <div class="snum">11</div>
+      <div class="stitle-wrap"><div class="stitle">Save the file</div><div class="ssub">Ctrl + S</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Press <strong>Ctrl + S</strong> to save. Confirm the unsaved dot disappears from the <code>MyMVCController.cs</code> tab.</p>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(1)">← Add Controller</button>
+    <span class="phase-ctr">Phase 3 of 7</span>
+    <button class="nav-btn primary" onclick="goPhase(3)">Next: Build →</button>
+  </div>
+</div>
+
+<!-- PHASE 3 -->
+<div class="section" id="phase-3">
+  <div class="phase-head">
+    <div class="phase-tag">Phase 04 / 07</div>
+    <h2>Build the Solution</h2>
+    <p>Compile everything before adding the view — required so Visual Studio can scaffold the template correctly.</p>
+  </div>
+
+  <div class="step-card" id="s12">
+    <div class="step-header" onclick="toggle('s12')">
+      <div class="snum">12</div>
+      <div class="stitle-wrap"><div class="stitle">Build → Build Solution</div><div class="ssub">Top menu or Ctrl + Shift + B</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Click <strong>Build</strong> in the top menu bar → <strong>Build Solution</strong>, or press <strong>Ctrl + Shift + B</strong>.</p>
+      <p>The Output panel at the bottom should end with:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">Output</span></div>
+        <pre><span style="color:#8ddb8c">========== Build: 1 succeeded, 0 failed ==========</span></pre>
+      </div>
+      <div class="warn"><span class="ci">⚠️</span><span>If the build fails, check the Error List panel at the bottom for details. The most common cause is a typo or missing semicolon. Fix any errors before moving on.</span></div>
+      <div class="note"><span class="ci">📌</span><span>This step is mandatory. Skipping it means Visual Studio can't locate your controller when trying to add the view and the dialog may fail or show errors.</span></div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(2)">← ViewBag Code</button>
+    <span class="phase-ctr">Phase 4 of 7</span>
+    <button class="nav-btn primary" onclick="goPhase(4)">Next: Create View →</button>
+  </div>
+</div>
+
+<!-- PHASE 4 -->
+<div class="section" id="phase-4">
+  <div class="phase-head">
+    <div class="phase-tag">Phase 05 / 07</div>
+    <h2>Create the Welcome View</h2>
+    <p>Add a Razor view file inside the correct Views subfolder using Visual Studio's Add dialog.</p>
+  </div>
+
+  <div class="step-card" id="s13">
+    <div class="step-header" onclick="toggle('s13')">
+      <div class="snum">13</div>
+      <div class="stitle-wrap"><div class="stitle">Find or create the Views\MyMVC folder</div><div class="ssub">Solution Explorer → Views</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>In Solution Explorer, expand the <strong>Views</strong> folder. Look for a subfolder called <strong>MyMVC</strong>.</p>
+      <p>If it already exists — great, move to Step 14. If it <strong>does not exist</strong>, create it: right-click <strong>Views</strong> → <strong>Add → New Folder</strong> → name it <strong>MyMVC</strong>.</p>
+      <div class="path"><span>Views</span><span class="path-sep"> › </span><span style="color:var(--accent)">MyMVC</span><span style="color:var(--ink4);font-size:11px;margin-left:6px">(create if missing)</span></div>
+      <div class="tip"><span class="ci">💡</span><span>MVC convention: the view folder is named after the controller without the word "Controller". So <code>MyMVCController</code> → folder is named <code>MyMVC</code>.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s14">
+    <div class="step-header" onclick="toggle('s14')">
+      <div class="snum">14</div>
+      <div class="stitle-wrap"><div class="stitle">Right-click the MyMVC folder → Add → MVC 5 View Page with (Layout Razor)</div><div class="ssub">Views\MyMVC folder context menu</div></div>
+      <div class="stags"><span class="stag stag-razor">Razor</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Right-click the <strong>MyMVC</strong> subfolder inside Views → hover <strong>Add</strong> → click <strong>MVC 5 View Page with (Layout Razor)</strong>.</p>
+      <div class="warn"><span class="ci">⚠️</span><span>Right-click the <strong>MyMVC subfolder</strong> specifically — not the Views folder. The file location determines which controller MVC links it to.</span></div>
+      <div class="tip"><span class="ci">💡</span><span>If you don't see that option in Add, try <strong>Add → New Item</strong> and search for "MVC 5 View Page" in the search box.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s15">
+    <div class="step-header" onclick="toggle('s15')">
+      <div class="snum">15</div>
+      <div class="stitle-wrap"><div class="stitle">Type "Welcome" and click OK</div><div class="ssub">Specify Name for Item dialog</div></div>
+      <div class="stags"><span class="stag stag-razor">Razor</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>The "Specify Name for Item" dialog appears. Type <strong>Welcome</strong> (no extension needed) and click <strong>OK</strong>.</p>
+      <div class="warn"><span class="ci">⚠️</span><span>The view name must exactly match the action method name. Both are <code>Welcome</code>. When you call <code>return View()</code>, MVC looks for a view file with the same name as the method.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s16">
+    <div class="step-header" onclick="toggle('s16')">
+      <div class="snum">16</div>
+      <div class="stitle-wrap"><div class="stitle">Confirm the layout page and click OK</div><div class="ssub">Select a layout page dialog</div></div>
+      <div class="stags"><span class="stag stag-razor">Razor</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>A second dialog asks you to select a layout page. The default <code>_Layout.cshtml</code> should already be selected — leave it and click <strong>OK</strong>.</p>
+      <p>Visual Studio creates the file and opens it automatically:</p>
+      <div class="path"><span>Views</span><span class="path-sep"> › </span><span>MyMVC</span><span class="path-sep"> › </span><span style="color:var(--green)">Welcome.cshtml ✓</span></div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(3)">← Build</button>
+    <span class="phase-ctr">Phase 5 of 7</span>
+    <button class="nav-btn primary" onclick="goPhase(5)">Next: Razor Code →</button>
+  </div>
+</div>
+
+<!-- PHASE 5 -->
+<div class="section" id="phase-5">
+  <div class="phase-head">
+    <div class="phase-tag">Phase 06 / 07</div>
+    <h2>Write the Razor View Code</h2>
+    <p>Replace the default markup in Welcome.cshtml with a loop that reads from ViewBag and prints "Hello" the requested number of times.</p>
+  </div>
+
+  <div class="step-card" id="s17">
+    <div class="step-header" onclick="toggle('s17')">
+      <div class="snum">17</div>
+      <div class="stitle-wrap"><div class="stitle">Delete the default content in Welcome.cshtml</div><div class="ssub">Ctrl + A → Delete</div></div>
+      <div class="stags"><span class="stag stag-razor">Razor</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>The new file has auto-generated placeholder content. Click inside the editor, press <strong>Ctrl + A</strong> to select all, then press <strong>Delete</strong> to clear it.</p>
+    </div>
+  </div>
+
+  <div class="step-card" id="s18">
+    <div class="step-header" onclick="toggle('s18')">
+      <div class="snum">18</div>
+      <div class="stitle-wrap"><div class="stitle">Type the Razor code with the @for loop</div><div class="ssub">Welcome.cshtml — full content</div></div>
+      <div class="stags"><span class="stag stag-razor">Razor</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Type or paste this into the now-empty file:</p>
+      <div class="code-wrap">
+        <div class="code-bar"><span class="code-lang">Razor — Welcome.cshtml</span><button class="copy-btn" onclick="copyCode(this)">copy</button></div>
+        <pre><span class="punct">@{</span>
+    ViewBag.Title = <span class="str">"Welcome"</span>;
+<span class="punct">}</span>
+
+<span class="tagc">&lt;h2&gt;</span>Welcome<span class="tagc">&lt;/h2&gt;</span>
+
+<span class="punct">@for</span> (<span class="kw">int</span> i = 0; i &lt; ViewBag.NumTimes; i++)
+<span class="punct">{</span>
+    <span class="tagc">&lt;p&gt;</span>Hello <span class="punct">@</span>ViewBag.Message!<span class="tagc">&lt;/p&gt;</span>
+<span class="punct">}</span></pre>
+      </div>
+      <div class="detail-row" style="margin-top:14px"><code style="flex-shrink:0">ViewBag.Title</code><span style="color:var(--ink3)">Sets the browser tab/page title to "Welcome"</span></div>
+      <div class="detail-row"><code style="flex-shrink:0">@for (...)</code><span style="color:var(--ink3)">Loops <code>ViewBag.NumTimes</code> times — <code>@</code> switches from HTML into C# mode</span></div>
+      <div class="detail-row"><code style="flex-shrink:0">@ViewBag.Message</code><span style="color:var(--ink3)">Outputs the name from the URL — <code>@</code> before a property name renders its value inline</span></div>
+      <div class="info"><span class="ci">ℹ️</span><span>In Razor, the <code>@</code> character switches between HTML and C#. <code>@ViewBag.Message</code> reads a value and outputs it as text. <code>@for</code> runs a complete C# loop block.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s19">
+    <div class="step-header" onclick="toggle('s19')">
+      <div class="snum">19</div>
+      <div class="stitle-wrap"><div class="stitle">Save all files</div><div class="ssub">Ctrl + Shift + S</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Press <strong>Ctrl + Shift + S</strong> to save all open files at once. Check that no file tabs have an unsaved dot on them.</p>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(4)">← Create View</button>
+    <span class="phase-ctr">Phase 6 of 7</span>
+    <button class="nav-btn primary" onclick="goPhase(6)">Next: Run &amp; Test →</button>
+  </div>
+</div>
+
+<!-- PHASE 6 -->
+<div class="section" id="phase-6">
+  <div class="phase-head">
+    <div class="phase-tag">Phase 07 / 07</div>
+    <h2>Run the App &amp; Test It</h2>
+    <p>Launch the application, navigate to the Welcome URL with query parameters, and verify the output.</p>
+  </div>
+
+  <div class="step-card" id="s20">
+    <div class="step-header" onclick="toggle('s20')">
+      <div class="snum">20</div>
+      <div class="stitle-wrap"><div class="stitle">Press F5 to run the application</div><div class="ssub">IIS Express launches the browser</div></div>
+      <div class="stags"><span class="stag stag-run">Run</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Press <strong>F5</strong> or click the green <strong>▶ IIS Express</strong> button. Your browser opens to the app home page.</p>
+      <div class="tip"><span class="ci">💡</span><span>Check the port number in the address bar — something like <code>http://localhost:<strong>54321</strong>/</code>. You'll need it for the next step.</span></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s21">
+    <div class="step-header" onclick="toggle('s21')">
+      <div class="snum">21</div>
+      <div class="stitle-wrap"><div class="stitle">Navigate to the Welcome URL with query parameters</div><div class="ssub">Type this in the browser address bar</div></div>
+      <div class="stags"><span class="stag stag-run">Run</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>In the browser address bar, type this URL — replacing <code>xx</code> with your actual port number:</p>
+      <div class="url-demo">
+        <span class="url-scheme">http://</span><span class="url-host">localhost:<strong style="color:#f69d50">xx</strong></span><span class="url-path">/MyMVC/Welcome</span><span class="url-sep">?</span><span class="url-key">name</span><span class="url-sep">=</span><span class="url-val">Cenika</span><span class="url-sep">&amp;</span><span class="url-key">numtimes</span><span class="url-sep">=</span><span class="url-val">4</span>
+      </div>
+      <p>Hit Enter. Here is the data flow that happens:</p>
+      <div class="flow-row">
+        <div class="flow-box"><div class="flow-box-label">URL Query</div><div class="flow-box-val">name=Cenika<br/>numtimes=4</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="flow-box-label">Controller</div><div class="flow-box-val">ViewBag.Message<br/>ViewBag.NumTimes</div></div>
+        <div class="flow-arr">→</div>
+        <div class="flow-box"><div class="flow-box-label">View</div><div class="flow-box-val">@for loop<br/>renders HTML</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s22">
+    <div class="step-header" onclick="toggle('s22')">
+      <div class="snum">22</div>
+      <div class="stitle-wrap"><div class="stitle">Verify the expected output</div><div class="ssub">"Hello Cenika!" should appear four times</div></div>
+      <div class="stags"><span class="stag stag-run">Run</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Your page should look like this:</p>
+      <div class="browser-mock">
+        <div class="browser-bar">
+          <div class="b-dots">
+            <div class="b-dot" style="background:#f85149"></div>
+            <div class="b-dot" style="background:#d29922"></div>
+            <div class="b-dot" style="background:#3fb950"></div>
+          </div>
+          <div class="b-urlbar">localhost:xx/MyMVC/Welcome?name=Cenika&amp;numtimes=4</div>
+        </div>
+        <div class="browser-body">
+          <h2>Welcome</h2>
+          <p>Hello Cenika!</p>
+          <p>Hello Cenika!</p>
+          <p>Hello Cenika!</p>
+          <p>Hello Cenika!</p>
+        </div>
+      </div>
+      <p style="margin-top:14px">Try changing the values to test it works end-to-end:</p>
+      <div class="check-item"><input type="checkbox" id="c1"/><label for="c1">Change <code>name=Cenika</code> to your own name — does it update?</label></div>
+      <div class="check-item"><input type="checkbox" id="c2"/><label for="c2">Change <code>numtimes=4</code> to <code>numtimes=10</code> — does it print 10 times?</label></div>
+      <div class="check-item"><input type="checkbox" id="c3"/><label for="c3">Remove <code>&amp;numtimes=4</code> entirely — does it default to showing once?</label></div>
+      <div class="check-item"><input type="checkbox" id="c4"/><label for="c4">Remove <code>?name=Cenika</code> too — what does it show?</label></div>
+    </div>
+  </div>
+
+  <div class="step-card" id="s23">
+    <div class="step-header" onclick="toggle('s23')">
+      <div class="snum">23</div>
+      <div class="stitle-wrap"><div class="stitle">Save and submit your project</div><div class="ssub">Zip the folder and send to instructor</div></div>
+      <div class="stags"><span class="stag stag-vs">VS</span></div>
+      <div class="chevron">&#8964;</div>
+    </div>
+    <div class="step-body">
+      <p>Press <strong>Ctrl + Shift + S</strong> to save all files. Click the red ■ stop button to stop the app. Then go to your project folder in File Explorer (usually <code>Documents\Visual Studio 2022\Projects\MyMVCMovieApp</code>), right-click → <strong>Send to → Compressed (zipped) folder</strong>, and submit.</p>
+      <div class="tip"><span class="ci">💡</span><span>You can delete the <code>bin</code> and <code>obj</code> folders inside the project before zipping to make the file much smaller. Visual Studio will regenerate them on the next build.</span></div>
+    </div>
+  </div>
+
+  <div class="done-banner">
+    <h2>✅ Activity Complete!</h2>
+    <p>You built an ASP.NET MVC 5 app from scratch, created any missing folders manually, and successfully passed data from a controller to a view using ViewBag.</p>
+    <div style="background:#fff;border:1px solid var(--green-border);border-radius:10px;padding:16px;max-width:480px;margin:1rem auto;text-align:left">
+      <div style="font-family:var(--mono);font-size:11px;color:var(--ink4);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px">What you built</div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--ink2)">
+        <div>🏗️ A full ASP.NET MVC 5 project from zero</div>
+        <div>⚙️ A custom <code>MyMVCController</code> with a <code>Welcome</code> action method</div>
+        <div>📦 <code>ViewBag</code> carrying data from controller to view</div>
+        <div>🔁 A Razor <code>@for</code> loop rendering HTML dynamically</div>
+        <div>🔗 URL query strings feeding data all the way to the rendered page</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="nav-btn" onclick="goPhase(5)">← Razor Code</button>
+    <span class="phase-ctr">Phase 7 of 7</span>
+    <button class="nav-btn primary" onclick="goPhase(0)">↩ Start Over</button>
+  </div>
+</div>
+
+</main>
+<script>
+let cur=0;
+function goPhase(i){
+  document.querySelectorAll('.section').forEach((s,j)=>s.classList.toggle('active',j===i));
+  document.querySelectorAll('.pnav-btn').forEach((b,j)=>{b.classList.toggle('active',j===i);b.classList.toggle('done',j<i);});
+  cur=i;window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggle(id){
+  const c=document.getElementById(id);const b=c.querySelector('.step-body');
+  const o=b.classList.contains('open');b.classList.toggle('open',!o);c.classList.toggle('expanded',!o);
+}
+function copyCode(btn){
+  const pre=btn.closest('.code-wrap').querySelector('pre');
+  navigator.clipboard.writeText(pre.innerText).then(()=>{
+    btn.textContent='copied!';btn.classList.add('copied');
+    setTimeout(()=>{btn.textContent='copy';btn.classList.remove('copied')},2000);
+  });
+}
+</script>
+</body>
+</html>
